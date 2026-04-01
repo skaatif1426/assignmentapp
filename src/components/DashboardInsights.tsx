@@ -6,12 +6,15 @@ import { isTomorrow, parseISO, isPast, isToday } from "date-fns";
 import { Lightbulb, AlertTriangle, CheckCircle2, TrendingUp, BookOpen } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/hooks/use-translation";
 
 interface DashboardInsightsProps {
   data: TrackerData;
 }
 
 export function DashboardInsights({ data }: DashboardInsightsProps) {
+  const { t } = useTranslation();
+  
   const insights = useMemo(() => {
     const list: { text: string; icon: React.ReactNode; type: 'info' | 'warning' | 'success' }[] = [];
     const now = new Date();
@@ -30,7 +33,7 @@ export function DashboardInsights({ data }: DashboardInsightsProps) {
 
     if (dueTomorrowCount > 0) {
       list.push({
-        text: `Focus alert: You have ${dueTomorrowCount} ${dueTomorrowCount === 1 ? 'task' : 'tasks'} due tomorrow.`,
+        text: t('insight_tomorrow', { count: dueTomorrowCount }),
         icon: <AlertTriangle className="h-4 w-4 text-orange-500" />,
         type: 'warning'
       });
@@ -47,7 +50,7 @@ export function DashboardInsights({ data }: DashboardInsightsProps) {
 
       if (total > 0 && completed < total && completed > 0) {
         list.push({
-          text: `Progress update: You've completed ${completed}/${total} assignments in ${subject.name}.`,
+          text: t('insight_progress', { subject: subject.name, done: completed, total: total }),
           icon: <TrendingUp className="h-4 w-4 text-primary" />,
           type: 'info'
         });
@@ -69,7 +72,7 @@ export function DashboardInsights({ data }: DashboardInsightsProps) {
 
       if (isBehind) {
         list.push({
-          text: `Schedule alert: Manual work in ${subject.name} is behind schedule.`,
+          text: t('insight_behind', { subject: subject.name }),
           icon: <AlertTriangle className="h-4 w-4 text-destructive" />,
           type: 'warning'
         });
@@ -82,7 +85,6 @@ export function DashboardInsights({ data }: DashboardInsightsProps) {
       s.taskGroups.forEach(g => 
         g.taskItems.forEach(i => {
           if (i.status === 'completed' && i.createdAt && isToday(parseISO(i.createdAt))) {
-            // Note: In a real app we'd use a dedicated 'completedAt' field, but we'll use this for now
             completedToday++;
           }
         })
@@ -91,7 +93,7 @@ export function DashboardInsights({ data }: DashboardInsightsProps) {
 
     if (completedToday > 2) {
       list.push({
-        text: `Great job! You've finished ${completedToday} tasks today. Keep the momentum!`,
+        text: t('insight_momentum', { count: completedToday }),
         icon: <CheckCircle2 className="h-4 w-4 text-green-500" />,
         type: 'success'
       });
@@ -100,14 +102,14 @@ export function DashboardInsights({ data }: DashboardInsightsProps) {
     // 5. General Subject Overview
     if (data.subjects.length > 0 && list.length === 0) {
       list.push({
-        text: "Your academic profile is looking stable. Ready to add a new challenge?",
+        text: t('insight_stable'),
         icon: <BookOpen className="h-4 w-4 text-primary" />,
         type: 'info'
       });
     }
 
     return list.slice(0, 3); // Limit to top 3 insights
-  }, [data]);
+  }, [data, t]);
 
   if (data.subjects.length === 0) return null;
 
@@ -115,7 +117,7 @@ export function DashboardInsights({ data }: DashboardInsightsProps) {
     <div className="space-y-3 mb-8">
       <div className="flex items-center gap-2 px-1">
         <Lightbulb className="h-4 w-4 text-accent" />
-        <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">Smart Insights</h3>
+        <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('smart_insights')}</h3>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {insights.map((insight, idx) => (

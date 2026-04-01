@@ -268,5 +268,25 @@ export const translations = {
   data_management: {
     en: "Data Management",
     hinglish: "Data Management"
+  },
+  insight_tomorrow: {
+    en: "Focus alert: You have {count} tasks due tomorrow.",
+    hinglish: "Focus alert: Kal aapke {count} tasks due hai."
+  },
+  insight_progress: {
+    en: "Progress update: You've completed {done}/{total} assignments in {subject}.",
+    hinglish: "Aapne {subject} ke {total} mein se {done} assignments complete kiye hai."
+  },
+  insight_behind: {
+    en: "Schedule alert: Manual work in {subject} is behind schedule.",
+    hinglish: "{subject} ka manual kaam abhi piche chal raha hai."
+  },
+  insight_momentum: {
+    en: "Great job! You've finished {count} tasks today. Keep the momentum!",
+    hinglish: "Bohat ache! Aaj aapne {count} tasks khatam kiye hai."
+  },
+  insight_stable: {
+    en: "Your academic profile is looking stable. Ready to add a new challenge?",
+    hinglish: "Aapka academic profile stable hai. Kya kuch naya shuru karein?"
   }
 };
