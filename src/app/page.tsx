@@ -4,13 +4,17 @@ import { useState } from "react";
 import { useTracker } from "@/hooks/use-tracker";
 import { SubjectCard } from "@/components/SubjectCard";
 import { TaskGroupView } from "@/components/TaskGroupView";
+import { TodayView } from "@/components/TodayView";
 import { DashboardStats } from "@/components/DashboardStats";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, GraduationCap, ChevronLeft, LayoutDashboard, Search, GraduationCap as CapIcon, Sparkles } from "lucide-react";
+import { Plus, GraduationCap, ChevronLeft, LayoutDashboard, Search, GraduationCap as CapIcon, Sparkles, Clock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+type ViewMode = 'dashboard' | 'today';
 
 export default function Home() {
   const { 
@@ -27,6 +31,7 @@ export default function Home() {
     importAIBreakdown 
   } = useTracker();
 
+  const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [isAddSubjectOpen, setIsAddSubjectOpen] = useState(false);
   const [newSubjectName, setNewSubjectName] = useState("");
@@ -48,6 +53,11 @@ export default function Home() {
     s.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleSelectSubject = (id: string) => {
+    setSelectedSubjectId(id);
+    setViewMode('dashboard');
+  };
+
   if (!isLoaded) {
     return (
       <div className="max-w-6xl mx-auto p-8 space-y-8">
@@ -63,25 +73,43 @@ export default function Home() {
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4 sm:px-8 mx-auto">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => setSelectedSubjectId(null)}>
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => { setSelectedSubjectId(null); setViewMode('dashboard'); }}>
             <div className="bg-primary p-2 rounded-lg">
               <CapIcon className="h-5 w-5 text-white" />
             </div>
-            <span className="text-2xl font-black text-primary tracking-tighter">Trackademy</span>
+            <span className="text-2xl font-black text-primary tracking-tighter hidden xs:inline">Trackademy</span>
           </div>
           
           <div className="flex items-center gap-4">
             {!selectedSubjectId && (
-              <div className="relative hidden sm:block">
+              <Tabs 
+                value={viewMode} 
+                onValueChange={(v) => setViewMode(v as ViewMode)}
+                className="bg-secondary/50 p-1 rounded-xl"
+              >
+                <TabsList className="bg-transparent border-none">
+                  <TabsTrigger value="dashboard" className="rounded-lg text-xs font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                    <LayoutDashboard className="h-3.5 w-3.5 mr-1.5" /> Dashboard
+                  </TabsTrigger>
+                  <TabsTrigger value="today" className="rounded-lg text-xs font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                    <Clock className="h-3.5 w-3.5 mr-1.5" /> Today
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
+
+            {!selectedSubjectId && viewMode === 'dashboard' && (
+              <div className="relative hidden md:block">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
                   placeholder="Search subjects..." 
-                  className="pl-10 w-64 bg-secondary/50 border-none h-9 focus-visible:ring-primary/20 rounded-lg text-sm"
+                  className="pl-10 w-48 bg-secondary/50 border-none h-9 focus-visible:ring-primary/20 rounded-lg text-sm"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
             )}
+
             <Dialog open={isAddSubjectOpen} onOpenChange={setIsAddSubjectOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-primary hover:bg-primary/90 text-sm font-bold shadow-lg shadow-primary/20 rounded-xl">
@@ -144,6 +172,12 @@ export default function Home() {
               onImportAI={(groups) => importAIBreakdown(selectedSubject.id, groups)}
             />
           </div>
+        ) : viewMode === 'today' ? (
+          <TodayView 
+            data={data} 
+            onToggleTask={toggleTaskItem}
+            onSelectSubject={handleSelectSubject}
+          />
         ) : (
           <div className="space-y-8 animate-in fade-in slide-in-from-top-4 duration-700">
             <div className="flex flex-col gap-1">
