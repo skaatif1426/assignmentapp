@@ -13,7 +13,18 @@ export function useTracker() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       try {
-        setData(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        // Migration: Ensure existing groups have lastTaskNumber
+        const migratedSubjects = parsed.subjects.map((s: Subject) => ({
+          ...s,
+          taskGroups: s.taskGroups.map((g: TaskGroup) => ({
+            ...g,
+            lastTaskNumber: g.lastTaskNumber ?? (g.taskItems.length > 0 
+              ? Math.max(...g.taskItems.map(i => i.taskNumber)) 
+              : 0)
+          }))
+        }));
+        setData({ subjects: migratedSubjects });
       } catch (e) {
         console.error("Failed to parse stored data", e);
       }
@@ -55,6 +66,7 @@ export function useTracker() {
           name,
           type,
           taskItems: [],
+          lastTaskNumber: 0,
         };
         return { ...s, taskGroups: [...s.taskGroups, newGroup] };
       }),
@@ -84,8 +96,7 @@ export function useTracker() {
           taskGroups: s.taskGroups.map((g) => {
             if (g.id !== groupId) return g;
             
-            // Calculate auto-increment taskNumber
-            const nextTaskNumber = g.taskItems.length + 1;
+            const nextTaskNumber = g.lastTaskNumber + 1;
             
             const newItem: TaskItem = {
               id: crypto.randomUUID(),
@@ -95,7 +106,11 @@ export function useTracker() {
               deadline,
               createdAt: new Date().toISOString(),
             };
-            return { ...g, taskItems: [...g.taskItems, newItem] };
+            return { 
+              ...g, 
+              taskItems: [...g.taskItems, newItem],
+              lastTaskNumber: nextTaskNumber 
+            };
           }),
         };
       }),
@@ -134,9 +149,6 @@ export function useTracker() {
           ...s,
           taskGroups: s.taskGroups.map((g) => {
             if (g.id !== groupId) return g;
-            
-            // Filter out the item and re-calculate task numbers to maintain order if desired
-            // For now, we just filter to keep it simple and performance-focused
             return {
               ...g,
               taskItems: g.taskItems.filter((i) => i.id !== itemId),
@@ -156,6 +168,7 @@ export function useTracker() {
             id: crypto.randomUUID(),
             name: bg.name,
             type: 'Assignment',
+            lastTaskNumber: bg.taskItems.length,
             taskItems: bg.taskItems.map((ti, idx) => ({
                 id: crypto.randomUUID(),
                 taskNumber: idx + 1,

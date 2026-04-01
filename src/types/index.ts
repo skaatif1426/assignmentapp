@@ -4,7 +4,7 @@ export type TaskGroupType = 'Assignment' | 'Manual Book' | 'Journal' | 'Custom';
 
 export interface TaskItem {
   id: string;
-  taskNumber: number; // Auto-increment per group
+  taskNumber: number; // Persistent auto-increment per group
   title: string;
   status: TaskStatus;
   deadline?: string; // ISO date string
@@ -16,6 +16,7 @@ export interface TaskGroup {
   name: string;
   type: TaskGroupType;
   taskItems: TaskItem[];
+  lastTaskNumber: number; // Keeps track of the highest number assigned to this group
 }
 
 export interface Subject {
