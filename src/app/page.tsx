@@ -8,19 +8,19 @@ import { TaskGroupView } from "@/components/TaskGroupView";
 import { TodayView } from "@/components/TodayView";
 import { DashboardStats } from "@/components/DashboardStats";
 import { DashboardInsights } from "@/components/DashboardInsights";
+import { SettingsDialog } from "@/components/SettingsDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, GraduationCap, ChevronLeft, LayoutDashboard, Search, GraduationCap as CapIcon, Sparkles, Clock, Languages } from "lucide-react";
+import { Plus, GraduationCap, ChevronLeft, LayoutDashboard, Search, GraduationCap as CapIcon, Sparkles, Clock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 type ViewMode = 'dashboard' | 'today';
 
 export default function Home() {
-  const { t, language, setLanguage } = useTranslation();
+  const { t } = useTranslation();
   const { 
     data, 
     isLoaded, 
@@ -115,21 +115,7 @@ export default function Home() {
             )}
 
             <div className="flex items-center gap-2">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl bg-secondary/50">
-                    <Languages className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setLanguage('en')} className={language === 'en' ? "bg-accent text-accent-foreground" : ""}>
-                    English
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLanguage('hinglish')} className={language === 'hinglish' ? "bg-accent text-accent-foreground" : ""}>
-                    Hinglish
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <SettingsDialog />
 
               <Dialog open={isAddSubjectOpen} onOpenChange={setIsAddSubjectOpen}>
                 <DialogTrigger asChild>

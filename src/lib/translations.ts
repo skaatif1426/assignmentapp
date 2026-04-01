@@ -248,5 +248,25 @@ export const translations = {
   smart_reminder_body: {
     en: "You have {count} pending academic tasks. Time to get some work done!",
     hinglish: "Aapke {count} pending tasks hai. Kaam khatam karne ka time aa gaya!"
+  },
+  settings: {
+    en: "Settings",
+    hinglish: "Settings"
+  },
+  language_selection: {
+    en: "Language Selection",
+    hinglish: "Language Select karein"
+  },
+  clear_data: {
+    en: "Clear All Data",
+    hinglish: "Saara Data Clear karein"
+  },
+  clear_data_desc: {
+    en: "This will permanently delete all your subjects and tasks. This action cannot be undone.",
+    hinglish: "Isse aapke saare subjects aur tasks delete ho jayenge. Ye wapas nahi aa sakta."
+  },
+  data_management: {
+    en: "Data Management",
+    hinglish: "Data Management"
   }
 };
