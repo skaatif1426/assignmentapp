@@ -4,11 +4,12 @@ import { useState } from "react";
 import { useTracker } from "@/hooks/use-tracker";
 import { SubjectCard } from "@/components/SubjectCard";
 import { TaskGroupView } from "@/components/TaskGroupView";
+import { DashboardStats } from "@/components/DashboardStats";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, GraduationCap, ChevronLeft, LayoutDashboard, Search, GraduationCap as CapIcon } from "lucide-react";
+import { Plus, GraduationCap, ChevronLeft, LayoutDashboard, Search, GraduationCap as CapIcon, Sparkles } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
@@ -75,7 +76,7 @@ export default function Home() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
                   placeholder="Search subjects..." 
-                  className="pl-10 w-64 bg-secondary/50 border-none h-9 focus-visible:ring-primary/20"
+                  className="pl-10 w-64 bg-secondary/50 border-none h-9 focus-visible:ring-primary/20 rounded-lg text-sm"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -83,36 +84,37 @@ export default function Home() {
             )}
             <Dialog open={isAddSubjectOpen} onOpenChange={setIsAddSubjectOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-sm font-bold shadow-lg shadow-primary/20 rounded-lg">
+                <Button className="bg-primary hover:bg-primary/90 text-sm font-bold shadow-lg shadow-primary/20 rounded-xl">
                   <Plus className="h-4 w-4 mr-1" /> New Subject
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                  <DialogTitle className="text-2xl font-bold">Add Subject</DialogTitle>
+                  <DialogTitle className="text-2xl font-black">Add Subject</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="space-y-2">
-                    <label className="text-sm font-bold">Subject Name</label>
+                    <label className="text-sm font-bold uppercase tracking-tighter text-muted-foreground">Subject Name</label>
                     <Input 
                       placeholder="e.g., Medieval History" 
                       value={newSubjectName}
                       onChange={(e) => setNewSubjectName(e.target.value)}
+                      className="rounded-lg"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-bold">Short Description</label>
+                    <label className="text-sm font-bold uppercase tracking-tighter text-muted-foreground">Short Description</label>
                     <Textarea 
                       placeholder="Brief overview of the curriculum..." 
-                      className="resize-none"
+                      className="resize-none rounded-lg"
                       value={newSubjectDesc}
                       onChange={(e) => setNewSubjectDesc(e.target.value)}
                     />
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsAddSubjectOpen(false)}>Cancel</Button>
-                  <Button onClick={handleAddSubject} className="bg-primary">Create Subject</Button>
+                  <Button variant="outline" onClick={() => setIsAddSubjectOpen(false)} className="rounded-lg">Cancel</Button>
+                  <Button onClick={handleAddSubject} className="bg-primary rounded-lg font-bold">Create Subject</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -125,7 +127,7 @@ export default function Home() {
           <div className="max-w-5xl mx-auto space-y-6">
             <Button 
               variant="ghost" 
-              className="text-primary hover:text-primary hover:bg-primary/10 mb-4 pl-0"
+              className="text-primary hover:text-primary hover:bg-primary/10 mb-4 pl-0 font-bold"
               onClick={() => setSelectedSubjectId(null)}
             >
               <ChevronLeft className="h-4 w-4 mr-1" /> Back to Dashboard
@@ -143,13 +145,16 @@ export default function Home() {
             />
           </div>
         ) : (
-          <div className="space-y-8 animate-in fade-in duration-700">
-            <div className="flex items-center justify-between">
-              <h2 className="text-3xl font-extrabold flex items-center gap-3">
+          <div className="space-y-8 animate-in fade-in slide-in-from-top-4 duration-700">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-3xl font-black flex items-center gap-3 tracking-tighter">
                 <LayoutDashboard className="h-8 w-8 text-accent" />
-                My Learning Dashboard
+                Learning Dashboard
               </h2>
+              <p className="text-muted-foreground font-medium text-sm">Welcome back! Here's your academic overview.</p>
             </div>
+
+            <DashboardStats data={data} />
 
             {filteredSubjects.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -163,22 +168,25 @@ export default function Home() {
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border-2 border-dashed rounded-[2rem] space-y-6">
-                <div className="h-24 w-24 bg-secondary flex items-center justify-center rounded-3xl rotate-12 transition-transform hover:rotate-0 duration-500">
-                  <GraduationCap className="h-12 w-12 text-primary" />
+              <div className="flex flex-col items-center justify-center py-32 text-center bg-card/30 border-2 border-dashed rounded-[3rem] space-y-8">
+                <div className="relative">
+                  <div className="h-24 w-24 bg-secondary flex items-center justify-center rounded-[2rem] rotate-12 transition-transform hover:rotate-0 duration-500">
+                    <GraduationCap className="h-12 w-12 text-primary" />
+                  </div>
+                  <Sparkles className="absolute -top-2 -right-2 h-8 w-8 text-accent animate-pulse" />
                 </div>
-                <div>
-                  <h3 className="text-2xl font-bold">Ready to start tracking?</h3>
-                  <p className="text-muted-foreground mt-2 max-w-md mx-auto">
-                    Trackademy helps you organize complex subjects into simple, actionable steps. Add your first subject to begin.
+                <div className="space-y-2">
+                  <h3 className="text-3xl font-black tracking-tight">Ready to excel?</h3>
+                  <p className="text-muted-foreground font-medium max-w-md mx-auto">
+                    Trackademy helps you transform complex subjects into clear, actionable steps. Add your first subject to begin your journey.
                   </p>
                 </div>
                 <Button 
                   size="lg" 
                   onClick={() => setIsAddSubjectOpen(true)}
-                  className="bg-primary hover:bg-primary/90 font-bold px-8 h-12 rounded-xl"
+                  className="bg-primary hover:bg-primary/90 font-black px-10 h-14 rounded-2xl shadow-xl shadow-primary/20 text-lg"
                 >
-                  <Plus className="h-5 w-5 mr-2" /> Create First Subject
+                  <Plus className="h-6 w-6 mr-2" /> Start First Subject
                 </Button>
               </div>
             )}
@@ -186,17 +194,19 @@ export default function Home() {
         )}
       </main>
 
-      <footer className="py-12 border-t mt-auto">
-        <div className="container mx-auto px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <CapIcon className="h-4 w-4" />
-            <span className="font-bold">Trackademy</span>
-            <span>&copy; {new Date().getFullYear()}</span>
+      <footer className="py-12 border-t mt-auto bg-card/30 backdrop-blur-sm">
+        <div className="container mx-auto px-8 flex flex-col sm:flex-row justify-between items-center gap-6 text-sm text-muted-foreground">
+          <div className="flex items-center gap-3">
+            <div className="bg-muted p-1.5 rounded-lg">
+              <CapIcon className="h-4 w-4" />
+            </div>
+            <span className="font-black text-foreground">Trackademy</span>
+            <span className="font-medium opacity-60">&copy; {new Date().getFullYear()}</span>
           </div>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-primary transition-colors">Privacy</a>
-            <a href="#" className="hover:text-primary transition-colors">Terms</a>
-            <a href="#" className="hover:text-primary transition-colors">Help</a>
+          <div className="flex gap-8 font-bold uppercase tracking-tighter text-[10px]">
+            <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
+            <a href="#" className="hover:text-primary transition-colors">Terms of Service</a>
+            <a href="#" className="hover:text-primary transition-colors">Academic Help</a>
           </div>
         </div>
       </footer>
