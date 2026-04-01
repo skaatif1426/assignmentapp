@@ -44,7 +44,7 @@ export function useTracker() {
       name,
       description,
       taskGroups: [],
-      color: "hsl(214, 74%, 46%)",
+      color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`, // Random distinct color
     };
     setData((prev) => ({ ...prev, subjects: [...prev.subjects, newSubject] }));
   };
