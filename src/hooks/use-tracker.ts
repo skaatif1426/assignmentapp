@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Subject, TaskGroup, TaskItem, TrackerData } from "@/types";
+import { Subject, TaskGroup, TaskItem, TrackerData, TaskGroupType, TaskStatus } from "@/types";
 
 const STORAGE_KEY = "trackademy_data";
 
@@ -38,13 +38,6 @@ export function useTracker() {
     setData((prev) => ({ ...prev, subjects: [...prev.subjects, newSubject] }));
   };
 
-  const updateSubject = (id: string, updates: Partial<Subject>) => {
-    setData((prev) => ({
-      ...prev,
-      subjects: prev.subjects.map((s) => (s.id === id ? { ...s, ...updates } : s)),
-    }));
-  };
-
   const deleteSubject = (id: string) => {
     setData((prev) => ({
       ...prev,
@@ -52,7 +45,7 @@ export function useTracker() {
     }));
   };
 
-  const addTaskGroup = (subjectId: string, name: string, initialItems: string[] = []) => {
+  const addTaskGroup = (subjectId: string, name: string, type: TaskGroupType = 'Custom') => {
     setData((prev) => ({
       ...prev,
       subjects: prev.subjects.map((s) => {
@@ -60,26 +53,10 @@ export function useTracker() {
         const newGroup: TaskGroup = {
           id: crypto.randomUUID(),
           name,
-          taskItems: initialItems.map(desc => ({
-            id: crypto.randomUUID(),
-            description: desc,
-            completed: false
-          })),
+          type,
+          taskItems: [],
         };
         return { ...s, taskGroups: [...s.taskGroups, newGroup] };
-      }),
-    }));
-  };
-
-  const updateTaskGroup = (subjectId: string, groupId: string, name: string) => {
-    setData((prev) => ({
-      ...prev,
-      subjects: prev.subjects.map((s) => {
-        if (s.id !== subjectId) return s;
-        return {
-          ...s,
-          taskGroups: s.taskGroups.map((g) => (g.id === groupId ? { ...g, name } : g)),
-        };
       }),
     }));
   };
@@ -97,7 +74,7 @@ export function useTracker() {
     }));
   };
 
-  const addTaskItem = (subjectId: string, groupId: string, description: string) => {
+  const addTaskItem = (subjectId: string, groupId: string, title: string, deadline?: string) => {
     setData((prev) => ({
       ...prev,
       subjects: prev.subjects.map((s) => {
@@ -106,10 +83,17 @@ export function useTracker() {
           ...s,
           taskGroups: s.taskGroups.map((g) => {
             if (g.id !== groupId) return g;
+            
+            // Calculate auto-increment taskNumber
+            const nextTaskNumber = g.taskItems.length + 1;
+            
             const newItem: TaskItem = {
               id: crypto.randomUUID(),
-              description,
-              completed: false,
+              taskNumber: nextTaskNumber,
+              title,
+              status: 'pending',
+              deadline,
+              createdAt: new Date().toISOString(),
             };
             return { ...g, taskItems: [...g.taskItems, newItem] };
           }),
@@ -130,7 +114,9 @@ export function useTracker() {
             return {
               ...g,
               taskItems: g.taskItems.map((i) =>
-                i.id === itemId ? { ...i, completed: !i.completed } : i
+                i.id === itemId 
+                  ? { ...i, status: (i.status === 'completed' ? 'pending' : 'completed') as TaskStatus } 
+                  : i
               ),
             };
           }),
@@ -148,6 +134,9 @@ export function useTracker() {
           ...s,
           taskGroups: s.taskGroups.map((g) => {
             if (g.id !== groupId) return g;
+            
+            // Filter out the item and re-calculate task numbers to maintain order if desired
+            // For now, we just filter to keep it simple and performance-focused
             return {
               ...g,
               taskItems: g.taskItems.filter((i) => i.id !== itemId),
@@ -166,10 +155,13 @@ export function useTracker() {
         const newGroups: TaskGroup[] = breakdownGroups.map(bg => ({
             id: crypto.randomUUID(),
             name: bg.name,
-            taskItems: bg.taskItems.map(ti => ({
+            type: 'Assignment',
+            taskItems: bg.taskItems.map((ti, idx) => ({
                 id: crypto.randomUUID(),
-                description: ti.description,
-                completed: false
+                taskNumber: idx + 1,
+                title: ti.description,
+                status: 'pending',
+                createdAt: new Date().toISOString()
             }))
         }));
         return { ...s, taskGroups: [...s.taskGroups, ...newGroups] };
@@ -181,10 +173,8 @@ export function useTracker() {
     data,
     isLoaded,
     addSubject,
-    updateSubject,
     deleteSubject,
     addTaskGroup,
-    updateTaskGroup,
     deleteTaskGroup,
     addTaskItem,
     toggleTaskItem,

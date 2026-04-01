@@ -1,21 +1,22 @@
 "use client";
 
-import { Subject, TaskGroup } from "@/types";
+import { Subject, TaskGroup, TaskGroupType } from "@/types";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
-import { Plus, Trash2, LayoutGrid, FileText, ChevronDown, ChevronRight, Wand2 } from "lucide-react";
+import { Plus, Trash2, LayoutGrid, Tag, Calendar as CalendarIcon } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { AIAssistantDialog } from "@/components/AIAssistantDialog";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface TaskGroupViewProps {
   subject: Subject;
-  onAddTaskGroup: (name: string) => void;
+  onAddTaskGroup: (name: string, type: TaskGroupType) => void;
   onDeleteTaskGroup: (groupId: string) => void;
-  onAddTaskItem: (groupId: string, description: string) => void;
+  onAddTaskItem: (groupId: string, title: string) => void;
   onToggleTaskItem: (groupId: string, itemId: string) => void;
   onDeleteTaskItem: (groupId: string, itemId: string) => void;
   onImportAI: (groups: any[]) => void;
@@ -31,21 +32,23 @@ export function TaskGroupView({
   onImportAI,
 }: TaskGroupViewProps) {
   const [newGroupName, setNewGroupName] = useState("");
-  const [activeItemDescription, setActiveItemDescription] = useState<{ [key: string]: string }>({});
+  const [newGroupType, setNewGroupType] = useState<TaskGroupType>("Custom");
+  const [activeItemTitle, setActiveItemTitle] = useState<{ [key: string]: string }>({});
 
   const handleAddGroup = (e: React.FormEvent) => {
     e.preventDefault();
     if (newGroupName.trim()) {
-      onAddTaskGroup(newGroupName);
+      onAddTaskGroup(newGroupName, newGroupType);
       setNewGroupName("");
+      setNewGroupType("Custom");
     }
   };
 
   const handleAddItem = (groupId: string) => {
-    const desc = activeItemDescription[groupId];
-    if (desc?.trim()) {
-      onAddTaskItem(groupId, desc);
-      setActiveItemDescription({ ...activeItemDescription, [groupId]: "" });
+    const title = activeItemTitle[groupId];
+    if (title?.trim()) {
+      onAddTaskItem(groupId, title);
+      setActiveItemTitle({ ...activeItemTitle, [groupId]: "" });
     }
   };
 
@@ -65,34 +68,48 @@ export function TaskGroupView({
       </div>
 
       <div className="grid gap-6">
-        <div className="bg-card rounded-xl p-4 border shadow-sm flex flex-col sm:flex-row gap-3">
-          <form onSubmit={handleAddGroup} className="flex-1 flex gap-2">
+        <CardContainer className="bg-card rounded-xl p-4 border shadow-sm flex flex-col sm:flex-row gap-3">
+          <form onSubmit={handleAddGroup} className="flex-1 flex flex-col sm:flex-row gap-2">
             <Input 
-              placeholder="Add a new task group (e.g., 'Assignments', 'Research')..." 
+              placeholder="Group name (e.g., 'Chapter 1', 'Midterm Prep')..." 
               value={newGroupName}
               onChange={(e) => setNewGroupName(e.target.value)}
-              className="bg-background"
+              className="bg-background flex-1"
             />
+            <Select value={newGroupType} onValueChange={(v) => setNewGroupType(v as TaskGroupType)}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder="Group Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Assignment">Assignment</SelectItem>
+                <SelectItem value="Manual Book">Manual Book</SelectItem>
+                <SelectItem value="Journal">Journal</SelectItem>
+                <SelectItem value="Custom">Custom</SelectItem>
+              </SelectContent>
+            </Select>
             <Button type="submit" className="shrink-0 bg-primary hover:bg-primary/90">
               <Plus className="h-4 w-4 mr-2" /> Add Group
             </Button>
           </form>
-        </div>
+        </CardContainer>
 
         <Accordion type="multiple" defaultValue={subject.taskGroups.map(g => g.id)} className="space-y-4">
           {subject.taskGroups.map((group) => {
             const total = group.taskItems.length;
-            const completed = group.taskItems.filter(i => i.completed).length;
+            const completed = group.taskItems.filter(i => i.status === 'completed').length;
             const progress = total === 0 ? 0 : Math.round((completed / total) * 100);
 
             return (
               <AccordionItem key={group.id} value={group.id} className="bg-card border rounded-xl overflow-hidden shadow-sm px-4">
                 <div className="flex items-center justify-between py-2 group/header">
                   <AccordionTrigger className="flex-1 hover:no-underline py-4">
-                    <div className="flex flex-col items-start gap-1">
-                      <div className="flex items-center gap-2">
+                    <div className="flex flex-col items-start gap-1 text-left">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <LayoutGrid className="h-4 w-4 text-accent" />
                         <span className="font-bold text-lg">{group.name}</span>
+                        <Badge variant="secondary" className="text-[10px] py-0 h-5">
+                          {group.type}
+                        </Badge>
                         <span className="text-xs font-medium text-muted-foreground ml-2">
                           {completed} / {total} items
                         </span>
@@ -113,23 +130,29 @@ export function TaskGroupView({
                 </div>
                 <AccordionContent className="pb-6 pt-2">
                   <div className="space-y-3 pl-4 border-l-2 border-muted ml-2">
-                    {group.taskItems.map((item, index) => (
+                    {group.taskItems.map((item) => (
                       <div key={item.id} className="flex items-center justify-between group/item p-2 hover:bg-secondary/30 rounded-lg transition-colors">
                         <div className="flex items-center gap-3">
                           <Checkbox 
                             id={item.id} 
-                            checked={item.completed} 
+                            checked={item.status === 'completed'} 
                             onCheckedChange={() => onToggleTaskItem(group.id, item.id)}
                             className="h-5 w-5 border-2 border-primary data-[state=checked]:bg-primary"
                           />
                           <div className="flex flex-col">
                             <label 
                               htmlFor={item.id}
-                              className={`text-sm font-medium cursor-pointer ${item.completed ? 'line-through text-muted-foreground' : ''}`}
+                              className={`text-sm font-medium cursor-pointer ${item.status === 'completed' ? 'line-through text-muted-foreground' : ''}`}
                             >
-                              <span className="text-accent font-bold mr-2">{index + 1}.</span>
-                              {item.description}
+                              <span className="text-accent font-bold mr-2">{item.taskNumber}.</span>
+                              {item.title}
                             </label>
+                            {item.deadline && (
+                              <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-1">
+                                <CalendarIcon className="h-3 w-3" />
+                                Deadline: {new Date(item.deadline).toLocaleDateString()}
+                              </div>
+                            )}
                           </div>
                         </div>
                         <Button 
@@ -145,14 +168,14 @@ export function TaskGroupView({
                     
                     <div className="flex gap-2 pt-2">
                       <Input 
-                        placeholder="Add specific task..." 
+                        placeholder="Add task title..." 
                         className="h-9 text-sm"
-                        value={activeItemDescription[group.id] || ""}
-                        onChange={(e) => setActiveItemDescription({ ...activeItemDescription, [group.id]: e.target.value })}
+                        value={activeItemTitle[group.id] || ""}
+                        onChange={(e) => setActiveItemTitle({ ...activeItemTitle, [group.id]: e.target.value })}
                         onKeyDown={(e) => e.key === 'Enter' && handleAddItem(group.id)}
                       />
                       <Button size="sm" onClick={() => handleAddItem(group.id)}>
-                        <Plus className="h-4 w-4 mr-1" /> Add Item
+                        <Plus className="h-4 w-4 mr-1" /> Add
                       </Button>
                     </div>
                   </div>
@@ -170,7 +193,7 @@ export function TaskGroupView({
             <div>
               <h3 className="text-xl font-bold">No Task Groups Yet</h3>
               <p className="text-muted-foreground max-w-xs mx-auto">
-                Break down your subject into groups like 'Assignments', 'Readings', or 'Exam Prep'.
+                Break down your subject into categories like 'Assignment', 'Manual Book', or 'Journal'.
               </p>
             </div>
           </div>
@@ -178,4 +201,8 @@ export function TaskGroupView({
       </div>
     </div>
   );
+}
+
+function CardContainer({ children, className }: { children: React.ReactNode, className?: string }) {
+  return <div className={className}>{children}</div>;
 }
