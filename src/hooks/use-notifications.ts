@@ -1,15 +1,16 @@
-
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { TrackerData, TaskItem } from "@/types";
-import { isToday, isTomorrow, parseISO, startOfDay, differenceInHours } from "date-fns";
+import { TrackerData } from "@/types";
+import { isToday, isTomorrow, parseISO, startOfDay } from "date-fns";
+import { useTranslation } from "@/hooks/use-translation";
 
 const NOTIFIED_KEY = "trackademy_notified_tasks";
 const SMART_REMINDER_THRESHOLD = 5;
 
 export function useNotifications(data: TrackerData) {
   const [permission, setPermission] = useState<NotificationPermission>("default");
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
@@ -54,8 +55,8 @@ export function useNotifications(data: TrackerData) {
           // 1 Day Before Reminder
           if (isTomorrow(deadline) && !taskNotified.dayBefore) {
             sendNotification(
-              "Deadline Approaching",
-              `Reminder: "${item.title}" in ${subject.name} is due tomorrow.`,
+              t('deadline_approaching'),
+              t('due_tomorrow_remind', { title: item.title, subject: subject.name }),
               `day-before-${taskId}`
             );
             taskNotified.dayBefore = true;
@@ -65,8 +66,8 @@ export function useNotifications(data: TrackerData) {
           // Same Day Morning Reminder (After 8 AM)
           if (isToday(deadline) && now.getHours() >= 8 && !taskNotified.today) {
             sendNotification(
-              "Due Today",
-              `Action Required: "${item.title}" is due today!`,
+              t('due_today_alert'),
+              t('due_today_body_remind', { title: item.title }),
               `today-${taskId}`
             );
             taskNotified.today = true;
@@ -84,8 +85,8 @@ export function useNotifications(data: TrackerData) {
     
     if (pendingCount >= SMART_REMINDER_THRESHOLD && lastSmartReminder !== todayStr) {
       sendNotification(
-        "Focus Alert",
-        `You have ${pendingCount} pending academic tasks. Time to get some work done!`,
+        t('focus_alert'),
+        t('smart_reminder_body', { count: pendingCount }),
         "smart-reminder"
       );
       notifiedData["smart_reminder_date"] = todayStr;
@@ -95,7 +96,7 @@ export function useNotifications(data: TrackerData) {
     if (hasChanged) {
       localStorage.setItem(NOTIFIED_KEY, JSON.stringify(notifiedData));
     }
-  }, [data, permission, sendNotification]);
+  }, [data, permission, sendNotification, t]);
 
   useEffect(() => {
     // Initial check

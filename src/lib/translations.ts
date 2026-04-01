@@ -224,5 +224,29 @@ export const translations = {
   no_subjects: {
     en: "Trackademy helps you transform complex subjects into clear, actionable steps. Add your first subject to begin your journey.",
     hinglish: "Trackademy se apne mushkil subjects ko easy banayein. Shuru karne ke liye pehla subject add karein."
+  },
+  deadline_approaching: {
+    en: "Deadline Approaching",
+    hinglish: "Deadline paas hai"
+  },
+  due_tomorrow_remind: {
+    en: "Reminder: \"{title}\" in {subject} is due tomorrow.",
+    hinglish: "Reminder: {subject} mein \"{title}\" kal due hai."
+  },
+  due_today_alert: {
+    en: "Due Today",
+    hinglish: "Aaj due hai"
+  },
+  due_today_body_remind: {
+    en: "Action Required: \"{title}\" is due today!",
+    hinglish: "Zaroori hai: \"{title}\" aaj complete karna hai!"
+  },
+  focus_alert: {
+    en: "Focus Alert",
+    hinglish: "Focus Alert"
+  },
+  smart_reminder_body: {
+    en: "You have {count} pending academic tasks. Time to get some work done!",
+    hinglish: "Aapke {count} pending tasks hai. Kaam khatam karne ka time aa gaya!"
   }
 };
