@@ -1,33 +1,38 @@
 "use client";
 
-import { Subject, TaskGroup, TaskGroupType } from "@/types";
-import { useState } from "react";
+import { Subject, TaskGroup, TaskGroupType, TaskItem, TaskStatus } from "@/types";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
-import { Plus, Trash2, LayoutGrid, Calendar as CalendarIcon, BookOpen, FileText, ClipboardList } from "lucide-react";
+import { Plus, Trash2, LayoutGrid, BookOpen, FileText, ClipboardList, Filter, SortAsc, CheckCircle2, Circle } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { AIAssistantDialog } from "@/components/AIAssistantDialog";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
+import { TaskItemRow } from "./TaskItemRow";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 
 interface TaskGroupViewProps {
   subject: Subject;
   onAddTaskGroup: (name: string, type: TaskGroupType) => void;
   onDeleteTaskGroup: (groupId: string) => void;
   onAddTaskItem: (groupId: string, title: string) => void;
+  onUpdateTaskItem: (groupId: string, itemId: string, updates: Partial<TaskItem>) => void;
   onToggleTaskItem: (groupId: string, itemId: string) => void;
   onDeleteTaskItem: (groupId: string, itemId: string) => void;
   onImportAI: (groups: any[]) => void;
 }
+
+type SortOption = 'number' | 'deadline' | 'status';
+type FilterOption = 'all' | 'pending' | 'completed';
 
 export function TaskGroupView({
   subject,
   onAddTaskGroup,
   onDeleteTaskGroup,
   onAddTaskItem,
+  onUpdateTaskItem,
   onToggleTaskItem,
   onDeleteTaskItem,
   onImportAI,
@@ -35,6 +40,9 @@ export function TaskGroupView({
   const [newGroupName, setNewGroupName] = useState("");
   const [newGroupType, setNewGroupType] = useState<TaskGroupType>("Custom");
   const [activeItemTitle, setActiveItemTitle] = useState<{ [key: string]: string }>({});
+  
+  const [sortBy, setSortBy] = useState<SortOption>('number');
+  const [filterBy, setFilterBy] = useState<FilterOption>('all');
 
   const handleAddGroup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,6 +70,37 @@ export function TaskGroupView({
     }
   };
 
+  const renderTaskItems = (group: TaskGroup) => {
+    let tasks = [...group.taskItems];
+
+    // Filter
+    if (filterBy === 'pending') tasks = tasks.filter(t => t.status === 'pending');
+    if (filterBy === 'completed') tasks = tasks.filter(t => t.status === 'completed');
+
+    // Sort
+    tasks.sort((a, b) => {
+      if (sortBy === 'number') return a.taskNumber - b.taskNumber;
+      if (sortBy === 'status') return a.status === b.status ? 0 : a.status === 'completed' ? 1 : -1;
+      if (sortBy === 'deadline') {
+        if (!a.deadline) return 1;
+        if (!b.deadline) return -1;
+        return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
+      }
+      return 0;
+    });
+
+    return tasks.map((item) => (
+      <TaskItemRow 
+        key={item.id}
+        item={item}
+        groupType={group.type}
+        onToggle={() => onToggleTaskItem(group.id, item.id)}
+        onDelete={() => onDeleteTaskItem(group.id, item.id)}
+        onUpdate={(updates) => onUpdateTaskItem(group.id, item.id, updates)}
+      />
+    ));
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6">
@@ -69,7 +108,46 @@ export function TaskGroupView({
           <h1 className="text-3xl font-extrabold text-primary tracking-tight">{subject.name}</h1>
           <p className="text-muted-foreground mt-1">{subject.description || "Academic Subject Breakdown"}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          {/* Sorting and Filtering Controls */}
+          <div className="flex gap-1 bg-secondary/30 p-1 rounded-lg">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="h-8 text-xs gap-1">
+                  <Filter className="h-3.5 w-3.5" /> Filter
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Filter Tasks</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setFilterBy('all')} className="flex items-center gap-2">
+                  <LayoutGrid className="h-4 w-4" /> All Tasks
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setFilterBy('pending')} className="flex items-center gap-2">
+                  <Circle className="h-4 w-4 text-orange-500" /> Pending
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setFilterBy('completed')} className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-500" /> Completed
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="h-8 text-xs gap-1">
+                  <SortAsc className="h-3.5 w-3.5" /> Sort
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setSortBy('number')}>Task Number</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setSortBy('deadline')}>Deadline</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setSortBy('status')}>Completion Status</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
           <AIAssistantDialog 
             subjectName={subject.name} 
             onImport={onImportAI} 
@@ -139,51 +217,14 @@ export function TaskGroupView({
                   </Button>
                 </div>
                 <AccordionContent className="pb-6 pt-2">
-                  <div className="space-y-3 pl-4 border-l-2 border-muted ml-2">
+                  <div className="space-y-1 pl-4 border-l-2 border-muted ml-2">
                     {group.taskItems.length > 0 ? (
-                      group.taskItems.map((item) => (
-                        <div key={item.id} className="flex items-center justify-between group/item p-2 hover:bg-secondary/30 rounded-lg transition-colors">
-                          <div className="flex items-center gap-3">
-                            <Checkbox 
-                              id={item.id} 
-                              checked={item.status === 'completed'} 
-                              onCheckedChange={() => onToggleTaskItem(group.id, item.id)}
-                              className="h-5 w-5 border-2 border-primary data-[state=checked]:bg-primary"
-                            />
-                            <div className="flex flex-col">
-                              <label 
-                                htmlFor={item.id}
-                                className={cn(
-                                  "text-sm font-medium cursor-pointer transition-all",
-                                  item.status === 'completed' ? 'line-through text-muted-foreground opacity-70' : ''
-                                )}
-                              >
-                                <span className="text-accent font-bold mr-2">#{item.taskNumber}</span>
-                                {item.title}
-                              </label>
-                              {item.deadline && (
-                                <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-1">
-                                  <CalendarIcon className="h-3 w-3" />
-                                  Deadline: {new Date(item.deadline).toLocaleDateString()}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-8 w-8 opacity-0 group-hover/item:opacity-100 text-muted-foreground hover:text-destructive"
-                            onClick={() => onDeleteTaskItem(group.id, item.id)}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      ))
+                      renderTaskItems(group)
                     ) : (
-                      <p className="text-xs text-muted-foreground italic py-2">No tasks added to this group yet.</p>
+                      <p className="text-xs text-muted-foreground italic py-4">No tasks added to this group yet.</p>
                     )}
                     
-                    <div className="flex gap-2 pt-2">
+                    <div className="flex gap-2 pt-4 px-3">
                       <Input 
                         placeholder="Add task title..." 
                         className="h-9 text-sm"

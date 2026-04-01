@@ -9,6 +9,9 @@ export interface TaskItem {
   status: TaskStatus;
   deadline?: string; // ISO date string
   createdAt: string; // ISO date string
+  // Optional fields for specialized tracking
+  currentPage?: number;
+  totalPages?: number;
 }
 
 export interface TaskGroup {

@@ -20,6 +20,7 @@ export default function Home() {
     addTaskGroup, 
     deleteTaskGroup, 
     addTaskItem, 
+    updateTaskItem,
     toggleTaskItem, 
     deleteTaskItem,
     importAIBreakdown 
@@ -59,7 +60,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      {/* Navigation Bar */}
       <header className="sticky top-0 z-30 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between px-4 sm:px-8 mx-auto">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => setSelectedSubjectId(null)}>
@@ -133,9 +133,10 @@ export default function Home() {
             
             <TaskGroupView 
               subject={selectedSubject}
-              onAddTaskGroup={(name) => addTaskGroup(selectedSubject.id, name)}
+              onAddTaskGroup={(name, type) => addTaskGroup(selectedSubject.id, name, type)}
               onDeleteTaskGroup={(groupId) => deleteTaskGroup(selectedSubject.id, groupId)}
               onAddTaskItem={(groupId, desc) => addTaskItem(selectedSubject.id, groupId, desc)}
+              onUpdateTaskItem={(groupId, itemId, updates) => updateTaskItem(selectedSubject.id, groupId, itemId, updates)}
               onToggleTaskItem={(groupId, itemId) => toggleTaskItem(selectedSubject.id, groupId, itemId)}
               onDeleteTaskItem={(groupId, itemId) => deleteTaskItem(selectedSubject.id, groupId, itemId)}
               onImportAI={(groups) => importAIBreakdown(selectedSubject.id, groups)}

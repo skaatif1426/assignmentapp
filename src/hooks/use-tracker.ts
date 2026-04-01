@@ -14,7 +14,6 @@ export function useTracker() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        // Migration: Ensure existing groups have lastTaskNumber
         const migratedSubjects = parsed.subjects.map((s: Subject) => ({
           ...s,
           taskGroups: s.taskGroups.map((g: TaskGroup) => ({
@@ -44,7 +43,7 @@ export function useTracker() {
       name,
       description,
       taskGroups: [],
-      color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`, // Random distinct color
+      color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`,
     };
     setData((prev) => ({ ...prev, subjects: [...prev.subjects, newSubject] }));
   };
@@ -110,6 +109,27 @@ export function useTracker() {
               ...g, 
               taskItems: [...g.taskItems, newItem],
               lastTaskNumber: nextTaskNumber 
+            };
+          }),
+        };
+      }),
+    }));
+  };
+
+  const updateTaskItem = (subjectId: string, groupId: string, itemId: string, updates: Partial<TaskItem>) => {
+    setData((prev) => ({
+      ...prev,
+      subjects: prev.subjects.map((s) => {
+        if (s.id !== subjectId) return s;
+        return {
+          ...s,
+          taskGroups: s.taskGroups.map((g) => {
+            if (g.id !== groupId) return g;
+            return {
+              ...g,
+              taskItems: g.taskItems.map((i) =>
+                i.id === itemId ? { ...i, ...updates } : i
+              ),
             };
           }),
         };
@@ -190,6 +210,7 @@ export function useTracker() {
     addTaskGroup,
     deleteTaskGroup,
     addTaskItem,
+    updateTaskItem,
     toggleTaskItem,
     deleteTaskItem,
     importAIBreakdown
