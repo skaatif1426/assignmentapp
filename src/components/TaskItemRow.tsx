@@ -2,6 +2,7 @@
 
 import { TaskItem, TaskGroupType } from "@/types";
 import { useState } from "react";
+import { useTranslation } from "@/hooks/use-translation";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ interface TaskItemRowProps {
 }
 
 export function TaskItemRow({ item, groupType, onToggle, onDelete, onUpdate }: TaskItemRowProps) {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(item.title);
   const [showPages, setShowPages] = useState(false);
@@ -104,7 +106,7 @@ export function TaskItemRow({ item, groupType, onToggle, onDelete, onUpdate }: T
                 )}
               >
                 <CalendarIcon className="h-3 w-3 mr-1" />
-                {item.deadline ? format(new Date(item.deadline), "MMM d") : "Set Deadline"}
+                {item.deadline ? format(new Date(item.deadline), "MMM d") : t('set_deadline')}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="end">
@@ -137,11 +139,11 @@ export function TaskItemRow({ item, groupType, onToggle, onDelete, onUpdate }: T
               className="text-[10px] h-6 px-2 text-accent"
               onClick={() => setShowPages(true)}
             >
-              <BookOpen className="h-3 w-3 mr-1" /> Add Page Progress
+              <BookOpen className="h-3 w-3 mr-1" /> {t('add')} {t('pages')}
             </Button>
           ) : (
             <div className="flex items-center gap-2 bg-secondary/20 p-1.5 rounded-md">
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">Pages:</span>
+              <span className="text-[10px] font-bold uppercase text-muted-foreground">{t('pages')}:</span>
               <Input 
                 type="number" 
                 placeholder="Start" 
@@ -149,7 +151,7 @@ export function TaskItemRow({ item, groupType, onToggle, onDelete, onUpdate }: T
                 onChange={(e) => onUpdate({ currentPage: parseInt(e.target.value) || 0 })}
                 className="h-6 w-14 text-[10px] p-1"
               />
-              <span className="text-[10px]">to</span>
+              <span className="text-[10px]">{t('to')}</span>
               <Input 
                 type="number" 
                 placeholder="End" 
@@ -157,11 +159,6 @@ export function TaskItemRow({ item, groupType, onToggle, onDelete, onUpdate }: T
                 onChange={(e) => onUpdate({ totalPages: parseInt(e.target.value) || 0 })}
                 className="h-6 w-14 text-[10px] p-1"
               />
-              {(item.currentPage && item.totalPages) ? (
-                <span className="text-[10px] font-bold text-primary">
-                  {item.totalPages - item.currentPage + 1} pages
-                </span>
-              ) : null}
             </div>
           )}
         </div>

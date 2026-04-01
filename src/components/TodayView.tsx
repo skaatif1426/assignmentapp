@@ -1,12 +1,13 @@
 "use client";
 
-import { TrackerData, TaskItem, Subject, TaskGroup } from "@/types";
+import { TrackerData, TaskItem } from "@/types";
 import { useMemo } from "react";
-import { format, isToday, isPast, isFuture, addDays, startOfDay, endOfDay, isBefore } from "date-fns";
+import { format, isToday, isPast, isFuture, addDays, endOfDay, isBefore } from "date-fns";
+import { useTranslation } from "@/hooks/use-translation";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, Clock, AlertCircle, ChevronRight, BookOpen, CheckCircle2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Calendar, Clock, AlertCircle, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TodayViewProps {
@@ -24,6 +25,8 @@ interface FlattenedTask extends TaskItem {
 }
 
 export function TodayView({ data, onToggleTask, onSelectSubject }: TodayViewProps) {
+  const { t } = useTranslation();
+  
   const focusTasks = useMemo(() => {
     const allTasks: FlattenedTask[] = [];
     const now = new Date();
@@ -33,7 +36,6 @@ export function TodayView({ data, onToggleTask, onSelectSubject }: TodayViewProp
     data.subjects.forEach((subject) => {
       subject.taskGroups.forEach((group) => {
         group.taskItems.forEach((item) => {
-          // Only include pending tasks with deadlines within the next 5 days or overdue
           if (item.status === 'pending' && item.deadline) {
             const deadlineDate = new Date(item.deadline);
             if (isBefore(deadlineDate, horizon)) {
@@ -51,7 +53,6 @@ export function TodayView({ data, onToggleTask, onSelectSubject }: TodayViewProp
       });
     });
 
-    // Sort: Overdue -> Today -> Upcoming (by date)
     return allTasks.sort((a, b) => {
       const dateA = new Date(a.deadline!).getTime();
       const dateB = new Date(b.deadline!).getTime();
@@ -114,12 +115,12 @@ export function TodayView({ data, onToggleTask, onSelectSubject }: TodayViewProp
       <div className="flex flex-col gap-2">
         <h2 className="text-4xl font-black tracking-tighter flex items-center gap-3">
           <Clock className="h-10 w-10 text-primary" />
-          Today's Focus
+          {t('today_focus')}
         </h2>
         <p className="text-muted-foreground font-medium">
           {hasTasks 
-            ? `You have ${focusTasks.length} tasks requiring immediate attention.`
-            : "Your schedule is clear! Take some time to rest or plan ahead."}
+            ? t('tasks_attention', { count: focusTasks.length })
+            : t('schedule_clear')}
         </p>
       </div>
 
@@ -130,9 +131,9 @@ export function TodayView({ data, onToggleTask, onSelectSubject }: TodayViewProp
               <CheckCircle2 className="h-10 w-10" />
             </div>
             <div>
-              <h3 className="text-2xl font-black">Everything is up to date!</h3>
+              <h3 className="text-2xl font-black">{t('everything_up_to_date')}</h3>
               <p className="text-muted-foreground max-w-xs mx-auto mt-2">
-                No tasks due in the next 5 days. Add some deadlines to your subjects to see them here.
+                No tasks due in the next 5 days.
               </p>
             </div>
           </CardContent>
@@ -143,7 +144,7 @@ export function TodayView({ data, onToggleTask, onSelectSubject }: TodayViewProp
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <Badge variant="destructive" className="font-black px-3 py-1 text-[10px] uppercase tracking-widest rounded-lg">
-                  Overdue
+                  {t('overdue')}
                 </Badge>
                 <div className="h-px flex-1 bg-destructive/20" />
               </div>
@@ -157,7 +158,7 @@ export function TodayView({ data, onToggleTask, onSelectSubject }: TodayViewProp
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <Badge className="bg-primary font-black px-3 py-1 text-[10px] uppercase tracking-widest rounded-lg">
-                  Due Today
+                  {t('due_today')}
                 </Badge>
                 <div className="h-px flex-1 bg-primary/20" />
               </div>
@@ -171,7 +172,7 @@ export function TodayView({ data, onToggleTask, onSelectSubject }: TodayViewProp
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <Badge variant="secondary" className="font-black px-3 py-1 text-[10px] uppercase tracking-widest rounded-lg">
-                  Next 5 Days
+                  {t('next_5_days')}
                 </Badge>
                 <div className="h-px flex-1 bg-border" />
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslation } from "@/hooks/use-translation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +15,7 @@ interface AIAssistantDialogProps {
 }
 
 export function AIAssistantDialog({ subjectName, onImport }: AIAssistantDialogProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [assignmentDescription, setAssignmentDescription] = useState("");
@@ -55,17 +57,17 @@ export function AIAssistantDialog({ subjectName, onImport }: AIAssistantDialogPr
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" className="border-accent text-accent hover:bg-accent/10">
-          <Wand2 className="h-4 w-4 mr-2" /> AI Assistant
+          <Wand2 className="h-4 w-4 mr-2" /> {t('ai_assistant')}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-2xl">
             <Sparkles className="h-6 w-6 text-accent" />
-            Academic AI Assistant
+            {t('ai_assistant')}
           </DialogTitle>
           <DialogDescription>
-            Tell me about a large assignment or topic in <strong>{subjectName}</strong>, and I'll break it down into actionable tasks.
+            {t('ai_description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -74,15 +76,12 @@ export function AIAssistantDialog({ subjectName, onImport }: AIAssistantDialogPr
             <div className="space-y-2">
               <label className="text-sm font-semibold">What are you working on?</label>
               <Textarea 
-                placeholder="e.g., A 2000-word research paper on Renaissance Art History, or studying for the final exam in Organic Chemistry..." 
+                placeholder="e.g., A 2000-word research paper on Renaissance Art History..." 
                 className="min-h-[150px] leading-relaxed"
                 value={assignmentDescription}
                 onChange={(e) => setAssignmentDescription(e.target.value)}
               />
             </div>
-            <p className="text-xs text-muted-foreground italic">
-              AI will suggest structure based on common academic frameworks.
-            </p>
           </div>
         ) : (
           <div className="py-4 space-y-4 flex-1 overflow-auto">
@@ -107,8 +106,8 @@ export function AIAssistantDialog({ subjectName, onImport }: AIAssistantDialogPr
         <DialogFooter className="gap-2 sm:gap-0">
           {suggestion ? (
             <>
-              <Button variant="ghost" onClick={() => setSuggestion(null)}>Try Again</Button>
-              <Button onClick={handleImport} className="bg-accent hover:bg-accent/90">Add to Subject</Button>
+              <Button variant="ghost" onClick={() => setSuggestion(null)}>{t('try_again')}</Button>
+              <Button onClick={handleImport} className="bg-accent hover:bg-accent/90">{t('add_to_subject')}</Button>
             </>
           ) : (
             <Button 
@@ -116,7 +115,7 @@ export function AIAssistantDialog({ subjectName, onImport }: AIAssistantDialogPr
               disabled={loading || !assignmentDescription.trim()}
               className="bg-primary hover:bg-primary/90 min-w-[120px]"
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Analyze Topic"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('analyze_topic')}
             </Button>
           )}
         </DialogFooter>

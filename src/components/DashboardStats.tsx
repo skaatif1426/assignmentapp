@@ -1,14 +1,16 @@
 "use client";
 
 import { TrackerData } from "@/types";
+import { useTranslation } from "@/hooks/use-translation";
 import { Card, CardContent } from "@/components/ui/card";
-import { BookOpen, CheckCircle2, Clock, Layers, BarChart3 } from "lucide-react";
+import { BookOpen, CheckCircle2, Clock, Layers } from "lucide-react";
 
 interface DashboardStatsProps {
   data: TrackerData;
 }
 
 export function DashboardStats({ data }: DashboardStatsProps) {
+  const { t } = useTranslation();
   const totalSubjects = data.subjects.length;
   const totalGroups = data.subjects.reduce((acc, s) => acc + s.taskGroups.length, 0);
   
@@ -19,25 +21,25 @@ export function DashboardStats({ data }: DashboardStatsProps) {
 
   const stats = [
     {
-      label: "Subjects",
+      label: t('stats_subjects'),
       value: totalSubjects,
       icon: <BookOpen className="h-5 w-5 text-primary" />,
       color: "bg-primary/10",
     },
     {
-      label: "Task Groups",
+      label: t('stats_groups'),
       value: totalGroups,
       icon: <Layers className="h-5 w-5 text-accent" />,
       color: "bg-accent/10",
     },
     {
-      label: "Completed",
+      label: t('stats_completed'),
       value: completedTasks,
       icon: <CheckCircle2 className="h-5 w-5 text-green-500" />,
       color: "bg-green-500/10",
     },
     {
-      label: "Pending",
+      label: t('stats_pending'),
       value: pendingTasks,
       icon: <Clock className="h-5 w-5 text-orange-500" />,
       color: "bg-orange-500/10",

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTracker } from "@/hooks/use-tracker";
+import { useTranslation } from "@/hooks/use-translation";
 import { SubjectCard } from "@/components/SubjectCard";
 import { TaskGroupView } from "@/components/TaskGroupView";
 import { TodayView } from "@/components/TodayView";
@@ -11,13 +12,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, GraduationCap, ChevronLeft, LayoutDashboard, Search, GraduationCap as CapIcon, Sparkles, Clock } from "lucide-react";
+import { Plus, GraduationCap, ChevronLeft, LayoutDashboard, Search, GraduationCap as CapIcon, Sparkles, Clock, Languages } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 type ViewMode = 'dashboard' | 'today';
 
 export default function Home() {
+  const { t, language, setLanguage } = useTranslation();
   const { 
     data, 
     isLoaded, 
@@ -78,7 +81,7 @@ export default function Home() {
             <div className="bg-primary p-2 rounded-lg">
               <CapIcon className="h-5 w-5 text-white" />
             </div>
-            <span className="text-2xl font-black text-primary tracking-tighter hidden xs:inline">Trackademy</span>
+            <span className="text-2xl font-black text-primary tracking-tighter hidden xs:inline">{t('app_name')}</span>
           </div>
           
           <div className="flex items-center gap-4">
@@ -90,10 +93,10 @@ export default function Home() {
               >
                 <TabsList className="bg-transparent border-none">
                   <TabsTrigger value="dashboard" className="rounded-lg text-xs font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                    <LayoutDashboard className="h-3.5 w-3.5 mr-1.5" /> Dashboard
+                    <LayoutDashboard className="h-3.5 w-3.5 mr-1.5" /> {t('dashboard')}
                   </TabsTrigger>
                   <TabsTrigger value="today" className="rounded-lg text-xs font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                    <Clock className="h-3.5 w-3.5 mr-1.5" /> Today
+                    <Clock className="h-3.5 w-3.5 mr-1.5" /> {t('today')}
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
@@ -103,7 +106,7 @@ export default function Home() {
               <div className="relative hidden md:block">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input 
-                  placeholder="Search subjects..." 
+                  placeholder={t('search_subjects')} 
                   className="pl-10 w-48 bg-secondary/50 border-none h-9 focus-visible:ring-primary/20 rounded-lg text-sm"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -111,42 +114,60 @@ export default function Home() {
               </div>
             )}
 
-            <Dialog open={isAddSubjectOpen} onOpenChange={setIsAddSubjectOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-sm font-bold shadow-lg shadow-primary/20 rounded-xl">
-                  <Plus className="h-4 w-4 mr-1" /> New Subject
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl font-black">Add Subject</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold uppercase tracking-tighter text-muted-foreground">Subject Name</label>
-                    <Input 
-                      placeholder="e.g., Medieval History" 
-                      value={newSubjectName}
-                      onChange={(e) => setNewSubjectName(e.target.value)}
-                      className="rounded-lg"
-                    />
+            <div className="flex items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl bg-secondary/50">
+                    <Languages className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setLanguage('en')} className={language === 'en' ? "bg-accent text-accent-foreground" : ""}>
+                    English
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setLanguage('hinglish')} className={language === 'hinglish' ? "bg-accent text-accent-foreground" : ""}>
+                    Hinglish
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <Dialog open={isAddSubjectOpen} onOpenChange={setIsAddSubjectOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-primary hover:bg-primary/90 text-sm font-bold shadow-lg shadow-primary/20 rounded-xl">
+                    <Plus className="h-4 w-4 mr-1" /> {t('new_subject')}
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl font-black">{t('add_subject')}</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold uppercase tracking-tighter text-muted-foreground">{t('subject_name')}</label>
+                      <Input 
+                        placeholder="e.g., Medieval History" 
+                        value={newSubjectName}
+                        onChange={(e) => setNewSubjectName(e.target.value)}
+                        className="rounded-lg"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold uppercase tracking-tighter text-muted-foreground">{t('subject_desc')}</label>
+                      <Textarea 
+                        placeholder="Brief overview of the curriculum..." 
+                        className="resize-none rounded-lg"
+                        value={newSubjectDesc}
+                        onChange={(e) => setNewSubjectDesc(e.target.value)}
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-bold uppercase tracking-tighter text-muted-foreground">Short Description</label>
-                    <Textarea 
-                      placeholder="Brief overview of the curriculum..." 
-                      className="resize-none rounded-lg"
-                      value={newSubjectDesc}
-                      onChange={(e) => setNewSubjectDesc(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsAddSubjectOpen(false)} className="rounded-lg">Cancel</Button>
-                  <Button onClick={handleAddSubject} className="bg-primary rounded-lg font-bold">Create Subject</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsAddSubjectOpen(false)} className="rounded-lg">{t('cancel')}</Button>
+                    <Button onClick={handleAddSubject} className="bg-primary rounded-lg font-bold">{t('create_subject')}</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
         </div>
       </header>
@@ -159,7 +180,7 @@ export default function Home() {
               className="text-primary hover:text-primary hover:bg-primary/10 mb-4 pl-0 font-bold"
               onClick={() => setSelectedSubjectId(null)}
             >
-              <ChevronLeft className="h-4 w-4 mr-1" /> Back to Dashboard
+              <ChevronLeft className="h-4 w-4 mr-1" /> {t('back_to_dashboard')}
             </Button>
             
             <TaskGroupView 
@@ -184,9 +205,9 @@ export default function Home() {
             <div className="flex flex-col gap-1">
               <h2 className="text-3xl font-black flex items-center gap-3 tracking-tighter">
                 <LayoutDashboard className="h-8 w-8 text-accent" />
-                Learning Dashboard
+                {t('learning_dashboard')}
               </h2>
-              <p className="text-muted-foreground font-medium text-sm">Welcome back! Here's your academic overview.</p>
+              <p className="text-muted-foreground font-medium text-sm">{t('welcome_back')} {t('academic_overview')}</p>
             </div>
 
             <DashboardStats data={data} />
@@ -212,9 +233,9 @@ export default function Home() {
                   <Sparkles className="absolute -top-2 -right-2 h-8 w-8 text-accent animate-pulse" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-3xl font-black tracking-tight">Ready to excel?</h3>
+                  <h3 className="text-3xl font-black tracking-tight">{t('ready_to_excel')}</h3>
                   <p className="text-muted-foreground font-medium max-w-md mx-auto">
-                    Trackademy helps you transform complex subjects into clear, actionable steps. Add your first subject to begin your journey.
+                    {t('no_subjects')}
                   </p>
                 </div>
                 <Button 
@@ -222,7 +243,7 @@ export default function Home() {
                   onClick={() => setIsAddSubjectOpen(true)}
                   className="bg-primary hover:bg-primary/90 font-black px-10 h-14 rounded-2xl shadow-xl shadow-primary/20 text-lg"
                 >
-                  <Plus className="h-6 w-6 mr-2" /> Start First Subject
+                  <Plus className="h-6 w-6 mr-2" /> {t('start_first_subject')}
                 </Button>
               </div>
             )}
@@ -236,7 +257,7 @@ export default function Home() {
             <div className="bg-muted p-1.5 rounded-lg">
               <CapIcon className="h-4 w-4" />
             </div>
-            <span className="font-black text-foreground">Trackademy</span>
+            <span className="font-black text-foreground">{t('app_name')}</span>
             <span className="font-medium opacity-60">&copy; {new Date().getFullYear()}</span>
           </div>
           <div className="flex gap-8 font-bold uppercase tracking-tighter text-[10px]">

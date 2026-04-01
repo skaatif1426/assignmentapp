@@ -1,14 +1,15 @@
-
 "use client";
 
 import { useTracker } from "@/hooks/use-tracker";
 import { useNotifications } from "@/hooks/use-notifications";
+import { useTranslation } from "@/hooks/use-translation";
 import { Button } from "@/components/ui/button";
 import { Bell, BellOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 export function NotificationHandler() {
+  const { t } = useTranslation();
   const { data, isLoaded } = useTracker();
   const { permission, requestPermission } = useNotifications(data);
   const { toast } = useToast();
@@ -24,13 +25,13 @@ export function NotificationHandler() {
     const result = await requestPermission();
     if (result === "granted") {
       toast({
-        title: "Notifications Enabled",
-        description: "We'll remind you about upcoming deadlines.",
+        title: t('notifications_enabled'),
+        description: t('reminders_body'),
       });
     } else {
       toast({
-        title: "Permission Denied",
-        description: "Please enable notifications in your browser settings to receive reminders.",
+        title: t('permission_denied'),
+        description: t('enable_settings'),
         variant: "destructive",
       });
     }

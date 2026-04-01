@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Trash2, ChevronRight, BookOpen, Layers, ClipboardList, Book } from "lucide-react";
+import { useTranslation } from "@/hooks/use-translation";
 
 interface SubjectCardProps {
   subject: Subject;
@@ -13,6 +14,7 @@ interface SubjectCardProps {
 }
 
 export function SubjectCard({ subject, onClick, onDelete }: SubjectCardProps) {
+  const { t } = useTranslation();
   const allItems = subject.taskGroups.flatMap((g) => g.taskItems);
   const total = allItems.length;
   const completed = allItems.filter((i) => i.status === 'completed').length;
@@ -65,7 +67,7 @@ export function SubjectCard({ subject, onClick, onDelete }: SubjectCardProps) {
         <div className="space-y-1.5">
           <div className="flex justify-between items-end text-sm">
             <span className="font-bold text-muted-foreground text-xs uppercase tracking-tighter">
-              Overall Progress
+              {t('overall_progress')}
             </span>
             <span className="font-black text-primary">{progressPercent}%</span>
           </div>
@@ -77,7 +79,7 @@ export function SubjectCard({ subject, onClick, onDelete }: SubjectCardProps) {
           <div className="bg-secondary/30 p-2.5 rounded-xl space-y-1">
             <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
               <ClipboardList className="h-3 w-3 text-accent" />
-              Assignments
+              {t('assignment')}
             </div>
             <div className="flex justify-between items-baseline">
               <span className="text-xs font-bold">{assignmentStats.done}/{assignmentStats.count}</span>
@@ -89,7 +91,7 @@ export function SubjectCard({ subject, onClick, onDelete }: SubjectCardProps) {
           <div className="bg-secondary/30 p-2.5 rounded-xl space-y-1">
             <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase">
               <Book className="h-3 w-3 text-orange-500" />
-              Manuals
+              {t('manual_book')}
             </div>
             <div className="flex justify-between items-baseline">
               <span className="text-xs font-bold">{manualStats.done}/{manualStats.count}</span>
@@ -107,7 +109,7 @@ export function SubjectCard({ subject, onClick, onDelete }: SubjectCardProps) {
             </div>
           </div>
           <div className="flex items-center text-[10px] font-black text-primary hover:underline gap-0.5 uppercase tracking-tighter">
-            View Details <ChevronRight className="h-3.5 w-3.5" />
+            {t('view_details')} <ChevronRight className="h-3.5 w-3.5" />
           </div>
         </div>
       </CardContent>
