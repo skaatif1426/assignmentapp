@@ -6,6 +6,7 @@ import { SubjectCard } from "@/components/SubjectCard";
 import { TaskGroupView } from "@/components/TaskGroupView";
 import { TodayView } from "@/components/TodayView";
 import { DashboardStats } from "@/components/DashboardStats";
+import { DashboardInsights } from "@/components/DashboardInsights";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -189,6 +190,7 @@ export default function Home() {
             </div>
 
             <DashboardStats data={data} />
+            <DashboardInsights data={data} />
 
             {filteredSubjects.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
